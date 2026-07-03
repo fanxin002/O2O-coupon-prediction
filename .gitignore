@@ -1,0 +1,16 @@
+# 数据文件（太大，不上传）
+offline_train.csv
+offline_test.csv
+online_train.csv
+
+# 压缩包
+*.zip
+
+# Python 缓存
+__pycache__/
+*.pyc
+__MACOSX/
+
+# IDE
+.vscode/
+.idea/
