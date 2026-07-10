@@ -28,18 +28,20 @@
 
 ```
 O2O优惠券使用预测/
-├── analysis.py          # 第1步：数据加载 + 清洗 + EDA可视化
-├── modeling.py          # 第2步：特征工程 + 模型训练 + 评估 + 预测
-├── learning_guide.py    # 第3步：机器学习知识学习手册
+├── analysis.py          # 数据分析 + EDA可视化（折线图、柱状图、直方图、分组聚合）
+├── modeling.py          # 特征工程（19维）+ 模型训练（LR/RF/GBDT）+ 评估 + 预测
+├── ab_test_analysis.py  # A/B测试分析（满减券 vs 折扣券，Z检验+卡方检验+ROI计算）
 ├── README.md            # 本文件
-├── eda_analysis.png     # EDA分析图表输出
-├── user_behavior.png    # 用户行为分析图表输出
-├── model_evaluation.png # 模型评估对比图表输出
+├── eda_analysis.png     # EDA分析图表
+├── user_behavior.png    # 用户行为分析图表
+├── model_evaluation.png # 模型评估对比图表
+├── ab_test_comparison.png # A/B测试核销率对比 + 趋势图
 ├── insights_report.txt  # 数据洞察文本报告
+├── ab_test_report.txt   # A/B测试分析报告
 ├── submission.csv       # 测试集预测结果
-├── offline_train.csv    # 离线训练数据（解压后）
-├── online_train.csv     # 在线训练数据（解压后）
-└── offline_test.csv     # 测试数据（解压后）
+├── offline_train.csv    # 离线训练数据（解压后，不上传GitHub）
+├── online_train.csv     # 在线训练数据（解压后，不上传GitHub）
+└── offline_test.csv     # 测试数据（解压后，不上传GitHub）
 ```
 
 ---
@@ -61,8 +63,8 @@ python analysis.py
 # 第2步：特征工程 + 建模 + 预测
 python modeling.py
 
-# 第3步（可选）：阅读学习手册
-python learning_guide.py
+# 第3步：A/B测试分析（满减券 vs 折扣券）
+python ab_test_analysis.py
 ```
 
 ---
@@ -143,6 +145,28 @@ python learning_guide.py
 
 ---
 
+## 🧪 A/B测试分析
+
+基于同一份数据，对满减券（满150减20）和折扣券（直接打折）进行了 A/B 对比实验：
+
+| 指标 | A组（满减券） | B组（折扣券） |
+|------|-------------|-------------|
+| 样本量 | 1,091,513 | 32,124 |
+| 核销率 | 7.01% | **11.58%** |
+| 95%置信区间 | [6.96%, 7.06%] | [11.23%, 11.93%] |
+| 每张券净利润 | -9.39元 | **-2.74元** |
+
+**统计检验结果**：
+- 卡方检验：p < 0.001，差异非常显著
+- Z检验：p < 0.001，差异非常显著
+- 置信区间完全不重叠，结论可靠
+
+**结论**：折扣券核销率显著高于满减券（+4.57个百分点），每张券多赚6.65元，推荐使用折扣券策略。
+
+> 详细分析见 `ab_test_analysis.py` 和 `ab_test_report.txt`
+
+---
+
 ## 💡 商业应用建议
 
 > 如果按 7% 核销率随机发券，每发 100 万张券只有 7 万人使用。
@@ -152,6 +176,7 @@ python learning_guide.py
 1. **精准发券**：只给模型预测概率 > 0.7 的用户发券
 2. **差异化策略**：高概率用户发小额券（省钱），低概率用户发大额券（吸引）
 3. **实时预测**：用户领券后实时返回核销概率，辅助运营决策
+4. **券类型选择**：优先使用折扣券而非满减券（A/B测试验证）
 
 ---
 
@@ -160,21 +185,20 @@ python learning_guide.py
 - **数据处理**：Pandas、NumPy
 - **可视化**：Matplotlib、Seaborn
 - **机器学习**：Scikit-learn（逻辑回归、随机森林、GBDT）
+- **统计检验**：Scipy（卡方检验）、Statsmodels（Z检验、置信区间）
 - **特征工程**：用户画像聚合、商户热度统计、交叉特征
 
 ---
 
 ## 📚 学习资源
 
-如果你是机器学习新手，运行 `python learning_guide.py` 获取完整的知识手册，包含：
+如果你是机器学习新手，推荐学习路径：
 
-- 第1章：机器学习 vs 数据分析的区别
-- 第2章：什么是特征工程（你的优势所在）
-- 第3章：什么是 AUC（为什么不用准确率）
-- 第4章：样本不均衡问题及解决方案
-- 第5章：三种模型的通俗解释
-- 第6章：机器学习代码模板（5步走）
-- 第7章：简历项目描述模板
+1. 先读 `analysis.py` — 理解数据长什么样
+2. 再读 `modeling.py` — 理解特征工程 + 建模全流程
+3. 最后读 `ab_test_analysis.py` — 理解统计检验和业务决策
+
+每个脚本都有详细的中文注释，逐行解释每一步在做什么。
 
 ---
 
